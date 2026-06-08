@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drum Practice Schedule — 6 Months</title>
+<style>
+  :root {
+    --bg:#ffffff;--bg2:#f5f4f0;--bg3:#eeedea;
+    --text:#1a1a18;--text2:#6b6a65;--text3:#9b9a96;
+    --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+    --warn-bg:#fef9ec;--warn-text:#7a5a10;--warn-border:#e8c96a;
+    --radius:10px;--radius-sm:7px;
+    --purple-bg:#EEEDFE;--purple-text:#3C3489;
+    --teal-bg:#E1F5EE;--teal-text:#085041;
+    --amber-bg:#FAEEDA;--amber-text:#633806;
+    --coral-bg:#FAECE7;--coral-text:#712B13;
+    --blue-bg:#E6F1FB;--blue-text:#0C447C;
+    --green-bg:#EAF3DE;--green-text:#27500A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2c;
+      --text:#e8e7e2;--text2:#9b9a96;--text3:#6b6a65;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+      --warn-bg:#2a2210;--warn-text:#e8c96a;--warn-border:#7a5a10;
+      --purple-text:#b3aaf0;--teal-text:#6fcfb0;--amber-text:#e0b066;
+      --coral-text:#e89a7d;--blue-text:#7fb4e8;--green-text:#9fc96a;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg3);color:var(--text);line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:22px;font-weight:500;margin-bottom:4px}
+  .subtitle{font-size:14px;color:var(--text2);margin-bottom:24px}
+  .phase-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;position:sticky;top:0;background:var(--bg3);padding:12px 0;z-index:10;border-bottom:0.5px solid var(--border)}
+  @media(max-width:760px){.phase-nav{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.phase-nav{grid-template-columns:1fr}}
+  .phase-nav button{font-size:12px;font-weight:500;padding:8px 14px;border-radius:20px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer;transition:all .15s;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phase-nav button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .pv{display:none}.pv.on{display:block}
+  .pbadge{font-size:19px;font-weight:600;padding:2px 0 2px 12px;border-left:3px solid var(--text3);display:block;margin-bottom:14px;letter-spacing:-0.01em}
+  .pintro{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.65;padding:14px 16px;background:var(--bg2);border-radius:var(--radius-sm);border:0.5px solid var(--border)}
+  .wk{margin-bottom:28px}
+  .wlabel{font-size:14px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px}
+  .wtag{font-size:11px;padding:2px 9px;border-radius:10px;background:var(--bg2);color:var(--text2);font-weight:400;border:0.5px solid var(--border)}
+  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.sgrid{grid-template-columns:1fr}}
+  .sgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .sc{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:15px 16px}
+  .sday{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+  .stitle{font-size:13px;font-weight:500;margin-bottom:10px;line-height:1.35}
+  .blist{list-style:none}
+  .blist li{font-size:12px;color:var(--text2);padding:5px 0;border-bottom:0.5px solid var(--border);line-height:1.55;display:flex;gap:8px;align-items:flex-start}
+  .blist li:last-child{border-bottom:none}
+  .blist li em{font-style:italic;color:var(--text3)}
+  .bpm-note{display:block;margin-top:4px;font-style:italic;color:var(--text3);font-size:11px}
+  .tb{font-size:10px;font-weight:500;color:var(--text3);background:var(--bg);border:0.5px solid var(--border);border-radius:8px;padding:1px 7px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+  .ins{background:var(--bg);border-left:2px solid var(--border2);padding:9px 12px;margin-top:10px;font-size:12px;color:var(--text2);line-height:1.6;border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+  .ins strong{color:var(--text);font-weight:500}
+  .wo{background:var(--warn-bg);border:0.5px solid var(--warn-border);border-radius:var(--radius-sm);padding:9px 12px;margin-top:10px;font-size:12px;color:var(--warn-text);line-height:1.55}
+  .wo strong{font-weight:500}
+  .notation{font-family:"SF Mono","Fira Code",monospace;font-size:11px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;margin-top:8px;white-space:pre;line-height:1.8;overflow-x:auto}
+  .overview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+  .overview.collapsed{display:none}
+  .roadmap-toggle{width:100%;font-size:13px;font-weight:500;color:var(--text2);background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s}
+  .roadmap-toggle:hover{background:var(--bg)}
+  #roadmapChevron{display:inline-block;transition:transform .2s;font-size:11px}
+  #roadmapChevron.rotated{transform:rotate(-90deg)}
+  @media(max-width:700px){.overview{grid-template-columns:1fr}}
+  .ov-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:13px 15px}
+  .ov-phase{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px}
+  .ov-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+  .ov-weeks{font-size:12px;color:var(--text2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Drum Practice Schedule — 6 Months</h1>
+<p class="subtitle">4 sessions/week · 2 hours each · 26 weeks · Compressed for players with some experience</p>
+
+<button class="roadmap-toggle" onclick="toggleRoadmap()" id="roadmapToggle" aria-expanded="false">
+  <span id="roadmapChevron" class="rotated">▾</span> Roadmap
+</button>
+<div class="overview collapsed" id="roadmap">
+  <div class="ov-card"><div class="ov-phase">Phase 1</div><div class="ov-title">Foundation</div><div class="ov-weeks">Weeks 1–2</div></div>
+  <div class="ov-card"><div class="ov-phase">Phase 2</div><div class="ov-title">Independence</div><div class="ov-weeks">Weeks 3–7</div></div>
+  <div class="ov-card"><div class="ov-phase">Phase 3</div><div class="ov-title">Feel &amp; Pocket</div><div class="ov-weeks">Weeks 8–12</div></div>
+  <div class="ov-card"><div class="ov-phase">Phase 4</div><div class="ov-title">Fills &amp; Transitions</div><div class="ov-weeks">Weeks 13–17</div></div>
+  <div class="ov-card"><div class="ov-phase">Phase 5</div><div class="ov-title">Speed &amp; Stamina</div><div class="ov-weeks">Weeks 18–22</div></div>
+  <div class="ov-card"><div class="ov-phase">Phase 6</div><div class="ov-title">Musicality &amp; Style</div><div class="ov-weeks">Weeks 23–26</div></div>
+</div>
+
+<div class="phase-nav">
+  <button class="on" onclick="sp(0)">Phase 1 — Foundation</button>
+  <button onclick="sp(1)">Phase 2 — Independence</button>
+  <button onclick="sp(2)">Phase 3 — Feel</button>
+  <button onclick="sp(3)">Phase 4 — Fills</button>
+  <button onclick="sp(4)">Phase 5 — Speed</button>
+  <button onclick="sp(5)">Phase 6 — Musicality</button>
+  <button onclick="sp(6)" style="border-color:#e8c96a;color:#7a5a10">⚑ Kick Rebound Fix</button>
+</div>
+
+<!-- PHASE 1 -->
+<div class="pv on" id="p0">
+<h2 class="pbadge" style="border-left-color:var(--purple-text);color:var(--purple-text)">Weeks 1–2 · Foundation</h2>
+<div class="pintro">Compressed to 2 weeks because you already have some experience. The goal here is not to learn from zero but to audit your foundations — find the gaps, tighten technique, and make sure Phase 2 starts on solid ground. You're doing 4 sessions per week now. Sessions A/B/C follow the same structure as before; Session D each week is a full play-along and recording session to benchmark where you are.</div>
+
+<div class="wk">
+<div class="wlabel">Week 1 <span class="wtag">Audit and reset</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Rudiment audit + rock beat tightening</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span><span>Pad: single strokes, double strokes, paradiddles back to back. Record yourself. Identify the weakest of the three — that's your Session B focus.<em class="bpm-note">~70 BPM suggested, not required — pick whatever tempo lets you hear unevenness between hands.</em></span></li>
+    <li><span class="tb">20 min</span>Kit: rock beat at 80 BPM for 10 min straight. Record it. Listen back specifically for hi-hat consistency and snare placement — is the backbeat rushing or laid back?</li>
+    <li><span class="tb">25 min</span>Add open hi-hat on "and" of beat 4, kick variations (1+3, 1+"and" of 2+3, 1+3+"and" of 3) at 80 BPM. Cycle through all three kick patterns, 5 min each.</li>
+    <li><span class="tb">60 min</span>Play along to 4 songs at different tempos. Note where your time feels shakiest.</li>
+  </ul>
+  <div class="ins"><strong>The audit mindset:</strong> Don't practice what feels comfortable this week. Practice what feels shaky. The point of Phase 1 in a compressed plan is diagnosis — find the holes so Phases 2–6 aren't built on them.</div>
+  <div class="wo"><strong>Watch out:</strong> Right arm lifting too high on the hi-hat. The hi-hat stroke should be almost entirely wrist — elbow stays loosely at your side. Full arm motion on every hi-hat stroke caps your speed and causes fatigue. If your right arm is swinging, slow down and retrain the wrist motion now before it compounds.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Weakest rudiment deep work + kick isolation</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Take whichever rudiment felt weakest in Session A. Work it for 30 min on pad — slow, clean, both hands equal. Single strokes: aim for 90+ BPM clean. Double strokes: focus on rebound on second stroke. Paradiddles: accent the first note of each group.</li>
+    <li><span class="tb">20 min</span>Feet only, hands in lap: kick rebound drill at 60 BPM. Every stroke throws and rebounds — beater never buries. This runs alongside the Kick Rebound Fix tab every session.</li>
+    <li><span class="tb">30 min</span>Four-limb independence at 75 BPM: hi-hat foot chick on 2+4 while playing full rock beat. If this is already solid, add kick variations on top.</li>
+    <li><span class="tb">40 min</span>Play along to 3 songs focusing entirely on hi-hat wrist motion — no arm, only wrist.</li>
+  </ul>
+  <div class="ins"><strong>Kick rebound every session:</strong> The kick rebound fix runs as a 15-min block inside every session from week 1 onward. In Phase 1 it slots into the feet-only section. See the Kick Rebound Fix tab for the exact step-by-step sequence.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Dynamics + first transcription</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Dynamic staircase at 85 BPM: rock beat, drop 25% volume every 4 bars down to nearly silent, climb back up. Groove stays identical — only volume changes.</li>
+    <li><span class="tb">30 min</span>Transcribe "Come Together" by the Beatles — first 8 bars. Write every kick and snare hit. Play what you wrote. Compare to the recording.</li>
+    <li><span class="tb">70 min</span>Play 5 songs. For each one, consciously match the dynamic level of the recording — not just the notes.</li>
+  </ul>
+  <div class="wo"><strong>Watch out:</strong> Head dropping toward your chest. Chin down rounds the upper back and puts tension in the neck and shoulders that accumulates over a long set. Eyes roughly level, kit in peripheral vision. This directly affects your shoulder tension and long-term endurance — fix the posture now before it becomes invisible to you.</div>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Week 2 <span class="wtag">Consolidate and benchmark</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Groove consistency — 10-minute lock</div>
+  <ul class="blist">
+    <li><span class="tb">10 min</span><span>Pad warm-up: all three rudiments, 3 min each.<em class="bpm-note">~70 BPM suggested, not required — warm-up tempo, stay relaxed.</em></span></li>
+    <li><span class="tb">60 min</span>Core drill: metronome at 85 BPM, rock beat for 10 min straight. No variation. Record it. Listen back: where did tempo drift? Where did hi-hat get uneven? Where did the snare rush?</li>
+    <li><span class="tb">30 min</span>Address the single most obvious flaw from the recording. Play the same groove targeting only that fix.</li>
+    <li><span class="tb">20 min</span>Kick rebound: steps 1–3 from the Kick Rebound Fix tab.</li>
+  </ul>
+  <div class="ins"><strong>Tempo creep is your enemy:</strong> Drummers speed up when excited and slow down when uncertain. If you're fighting the click, the click is right. Follow it even when it feels wrong — especially then. Note whether you're a pusher (speeds up) or a puller (slows down). That tells you which direction to compensate.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Internal clock + song study</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Internal clock drill: groove at 88 BPM — 2 min with click, 2 min without, 2 min with. Check drift on re-entry. Repeat 3 times. Goal: zero drift when the click returns.</li>
+    <li><span class="tb">20 min</span>Kick rebound steps 1–3.</li>
+    <li><span class="tb">70 min</span>Song study: pick one song you want to be able to play perfectly. Listen once, map the structure on paper (intro/verse/chorus/bridge), then play it start to finish 4 times without stopping.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session C + D</div>
+  <div class="stitle">Phase 1 benchmark recording</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Record: rudiments at best BPM, rock beat with variations, 10-min groove lock at 85 BPM.</li>
+    <li><span class="tb">20 min</span>Kick rebound steps 1–3.</li>
+    <li><span class="tb">80 min</span>Performance set: 6 songs back to back, no stopping. Record everything. This is your Phase 1 benchmark.</li>
+    <li><span class="tb">Phase 1 pass</span>Hi-hat keeps going when snare hits? Single strokes clean at 90+ BPM? Rock beat for 10 min without losing time? Can play loudly AND quietly with same groove? All yes: move to Phase 2.</li>
+  </ul>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="pv" id="p1">
+<h2 class="pbadge" style="border-left-color:var(--teal-text);color:var(--teal-text)">Weeks 3–7 · Limb Independence</h2>
+<div class="pintro">5 weeks, 4 sessions each. This is the hardest phase in the plan — independence feels unnatural because it is unnatural. Progress is nonlinear. The Chapin method and Stick Control are your two main tools. Kick Rebound Fix moves from steps 1–3 (isolation) to steps 4–6 (doubles) starting week 3. Run the kick work as the first 15 min of Session A every week.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 3–4 <span class="wtag">Chapin method + 16th notes + shuffle</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Chapin kick placement + kick doubles intro</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Kick Rebound Fix: step 4 (two kicks a full beat apart at 50 BPM). Both kicks identical volume.</li>
+    <li><span class="tb">15 min</span>Pad: Stick Control exercises 1–5 at 80 BPM, 3 min each.</li>
+    <li><span class="tb">20 min</span>Chapin ex.1: hi-hat 8ths (RH), snare 2+4 (LH), kick on beat 1 only. Lock at 70 BPM for 5 min. Then ex.2: add kick on beat 3.</li>
+    <li><span class="tb">20 min</span>Chapin ex.3 at 70 BPM: kick on 1, "and" of 2, and 3. Syncopated. Slow to 65 if needed.</li>
+    <li><span class="tb">50 min</span>Play-along: 3 songs at 75–80 BPM. Focus entirely on the kick placement — match the recorded drummer's kick exactly.</li>
+  </ul>
+  <div class="ins"><strong>How Chapin works:</strong> Lock hi-hat and snare into autopilot, then move the kick to every possible 8th-note position one at a time. After 5 weeks, you can place the kick anywhere without thinking. That's the definition of independence. Get the book: "Advanced Techniques for the Modern Drummer" by Jim Chapin.</div>
+  <div class="wo"><strong>Watch out:</strong> The snare hand sympathetically accenting when the kick hits an unexpected beat. The snare stays dead on 2 and 4 regardless of what the kick does. That's the entire exercise — those two things must be completely unrelated.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">16th-note hi-hat + ghost notes</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Pad: Stick Control exercises 6–10 at 80 BPM, 3 min each.</li>
+    <li><span class="tb">20 min</span>16th hi-hat: right hand plays 4 notes per beat at 75 BPM. Count "1-e-and-a" out loud. Add snare 2+4, kick 1+3.</li>
+    <li><span class="tb">20 min</span>Ghost notes at 75 BPM: very quiet snare hits (15–20% volume) on "e" of beat 1 and "e" of beat 3. The contrast between ghost note and full backbeat creates the sensation of depth.</li>
+    <li><span class="tb">65 min</span>Play-along: "Superstition" (Wonder), "Sex Machine" (James Brown), "Chameleon" (Herbie Hancock). Match the ghost note density of each track.</li>
+  </ul>
+  <div class="ins"><strong>Ghost notes are the texture of great drumming:</strong> The difference between a groove that's "okay" and one that makes people move is often ghost notes. They add density and swing without volume. Bernard Purdie built an entire career on this technique. Learn it early and it becomes a natural part of every groove.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Shuffle feel</div>
+  <ul class="blist">
+    <li><span class="tb">10 min</span>Listen only: Stevie Ray Vaughan "Pride and Joy." Count the hi-hat. Feel the swing before playing it.</li>
+    <li><span class="tb">20 min</span>Shuffle hi-hat at 70 BPM: 8th notes swung — "and" lands later than mathematical 8th notes.</li>
+    <li><span class="tb">20 min</span>At 70 BPM: add snare 2+4, kick on 1. Full blues shuffle. Then half-time shuffle: snare on beat 3 only.</li>
+    <li><span class="tb">70 min</span>Play along to 4 blues/shuffle songs. Match the feel, not just the notes.</li>
+  </ul>
+  <div class="ins"><strong>Swing is a feeling, not a formula:</strong> The only way to internalize it is to listen obsessively and imitate. Record yourself and compare directly to the source. If yours sounds mechanical, you're playing the math. Swing lives in the space between the math.</div>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Performance + Stick Control transfer</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Stick Control: transfer exercises 1–10 to the kit at 75 BPM. RH on ride, LH on snare. Awkward stickings create interesting grooves.</li>
+    <li><span class="tb">90 min</span>Performance set: 6–7 songs covering rock, blues, and shuffle feels. Record. Listen back — which groove feels most locked?</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 5–7 <span class="wtag">Independence consolidation + kick doubles at 8th and 16th notes</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Kick doubles progress + advanced Chapin</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Kick Rebound Fix: week 5 = step 5 (8th note doubles at 60 BPM). Week 6 = step 6 (16th note doubles at 60 BPM). Week 7 = step 7 (BPM ladder on doubles).</li>
+    <li><span class="tb">20 min</span>Chapin at 75 BPM: move RH from hi-hat to ride cymbal. Same exercises — more open feel. Add hi-hat foot chick on 2+4 while ride carries the groove.</li>
+    <li><span class="tb">25 min</span>At 80 BPM: half-time feel: snare on beat 3 only. Double-time feel: hi-hat in 16ths, snare every beat. Switch between them every 2 bars.</li>
+    <li><span class="tb">60 min</span>Play-along: 4 songs using half-time feel. Identify why the drummer chose it at each specific moment.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Stick Control deep work + transcription</div>
+  <ul class="blist">
+    <li><span class="tb">45 min</span>Stick Control exercises 11–20 at 85 BPM, 4 min each. Spend extra time on exercises that feel unnatural — those are your weak spots.</li>
+    <li><span class="tb">30 min</span>Transcribe "When the Levee Breaks" (Led Zeppelin) intro groove. Write every kick, snare, hi-hat hit. Play what you wrote. Can you capture the massive, unhurried feel?</li>
+    <li><span class="tb">45 min</span>Play-along: 3 songs using Stick Control stickings as the groove foundation.</li>
+  </ul>
+  <div class="ins"><strong>Uncomfortable = underdeveloped:</strong> When a Stick Control exercise feels deeply awkward that's a diagnostic, not a reason to skip it. Your weaker hand is revealing itself. The time to fix hand inequality is now — it compounds badly in later phases.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Groove library — ride, half-time, double-time</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Jazz ride pattern at 100 BPM: bow on 1, bell on 2, bow on "and" of 2, bow on 3, bell on 4, bow on "and" of 4. Swung. Hi-hat foot on 2+4. Kick feathered on 1+3.</li>
+    <li><span class="tb">20 min</span>Funk foundation: 16th hi-hat, kick on 1 and "and" of 3, snare 2+4, ghost notes on intervening 16ths. 80 BPM.</li>
+    <li><span class="tb">80 min</span>Play-along to 4 songs spanning rock, funk, and jazz. Switch cymbal surfaces between sections intentionally.</li>
+  </ul>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Phase 2 benchmark recording</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Kick doubles test: play double kick at 8th notes and 16th notes. Record. Are both kicks equal volume? If the second disappears at 16th notes, stay on step 5 another week.</li>
+    <li><span class="tb">100 min</span>Benchmark set: record yourself playing rock beat, 16th groove, shuffle, half-time, jazz ride — 5 min each, one continuous take. This is your Phase 2 recording.</li>
+  </ul>
+  <div class="ins"><strong>Phase 2 pass checklist:</strong> Kick on any 8th note without interrupting the hi-hat? Ghost notes automatic? Shuffle swings rather than feels mechanical? Independence maintained for 10+ min? Double kick audible at 8th note spacing? Yes to all: Phase 3.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="pv" id="p2">
+<h2 class="pbadge" style="border-left-color:var(--amber-text);color:var(--amber-text)">Weeks 8–12 · Feel and Pocket</h2>
+<div class="pintro">5 weeks, 4 sessions each. Phase 3 is where you stop thinking about technique and start thinking about music. The foundations are built — now the question is whether you make people feel something. Pocket is not about precision; it's about conviction. Kick Rebound Fix moves to groove integration (steps 8–9) this phase — run it as the first 20 min of Session A each week.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 8–10 <span class="wtag">Recording, internal clock, dynamics</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Record-critique-fix + kick groove integration</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Kick Rebound Fix step 8: rock beat with double kick (kick on 1 and "and" of 1, kick on 3 normally). Both kicks must be equal volume inside the full groove.</li>
+    <li><span class="tb">30 min</span>Record: groove at 90 BPM for 3 min. Listen back. Write down the single most obvious flaw. Fix only that flaw. Record again.</li>
+    <li><span class="tb">70 min</span>Play-along: 4 songs. Apply the fix across all of them consciously.</li>
+  </ul>
+  <div class="ins"><strong>The one-flaw method:</strong> Identifying your single most prominent weakness and attacking it alone is how rapid improvement works. In 5 weeks of this — 20 sessions, 20 specific flaws addressed — you make more targeted progress than most drummers make in a year of unfocused practice.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Internal clock training</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Pad: paradiddles with click on beats 2 and 4 only, at 80 BPM. You supply beats 1 and 3 yourself.</li>
+    <li><span class="tb">30 min</span>Kit: groove at 88 BPM — 2 min with click, 2 min without, 2 min with. Check drift on re-entry. Repeat 3 times.</li>
+    <li><span class="tb">75 min</span>4 songs without metronome. Check tempo consistency afterward with a tap-tempo app.</li>
+  </ul>
+  <div class="wo"><strong>Know your drift direction:</strong> You're either a pusher (speeds up) or a puller (slows down). Pushers: play deliberately relaxed and behind the beat. Pullers: push your internal sense of urgency slightly forward. Recording makes your pattern visible.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Dynamic mastery + brush intro</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Dynamic staircase at 90 BPM: pp → p → mp → mf → f → ff and back down. One unbroken groove throughout.</li>
+    <li><span class="tb">20 min</span>Brush technique at 70 BPM: circular sweep right hand on snare while left plays time. Just begin exploring — feel the difference from sticks.</li>
+    <li><span class="tb">80 min</span>4 songs at half your normal volume. Every hit conscious and controlled.</li>
+  </ul>
+  <div class="ins"><strong>Brushes transform your dynamic control:</strong> Even if you never play jazz, 2 months of brush practice will change how sensitively you play with sticks. You can't muscle brushes — the instrument forces subtlety. The sensitivity transfers completely to sticks.</div>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Genre study — funk and jazz</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Funk deep dive at 90 BPM: 16th hi-hat, kick on 1 and "and" of 3, snare 2+4, ghost notes. Rim click on "and" of 2. Reference: James Brown, Earth Wind &amp; Fire.</li>
+    <li><span class="tb">30 min</span>Jazz: ride pattern, feathered kick, comping with sparse snare. Play along to Miles Davis "Kind of Blue." Don't match the drummer — respond to the music.</li>
+    <li><span class="tb">60 min</span>Performance set across both genres. Record.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 11–12 <span class="wtag">Latin feels + Phase 3 benchmark</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Latin grooves + kick song test</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Kick Rebound Fix step 9: play along to a song with a double kick moment. Are both kicks clearly audible? If yes — the kick rebound is fixed. If no — return to step 8 for another week.</li>
+    <li><span class="tb">20 min</span>Bossa nova at 110 BPM: ride bossa pattern, hi-hat foot 2+4, kick 1+3, snare rim clicks.</li>
+    <li><span class="tb">20 min</span>Samba at 100 BPM: hi-hat 8ths, kick bombo pattern (beat 1 and "and" of 2), snare 2+4 with ghosts.</li>
+    <li><span class="tb">60 min</span>Play along to 4 Latin tracks. Match the feel.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session B + C</div>
+  <div class="stitle">Free play + multi-genre grooves</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Free play: no metronome, no rules. Let your feel move through all genres learned. Record it.</li>
+    <li><span class="tb">90 min</span>Play-along: 6 songs covering rock, funk, jazz, shuffle, Latin. One groove per genre, 15 min each.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Phase 3 benchmark</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Record: rock, funk, jazz, Latin back to back — 2 min each, one continuous take.</li>
+    <li><span class="tb">90 min</span>Performance set: 7 songs. Record everything. Listen back critically.</li>
+  </ul>
+  <div class="ins"><strong>Phase 3 pass checklist:</strong> Does your groove make people want to move? Can you play quietly with conviction? Does your shuffle genuinely swing? Distinct feel in at least 3 genres? Can you identify and fix a specific flaw within a session? Yes to all: Phase 4.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="pv" id="p3">
+<h2 class="pbadge" style="border-left-color:var(--coral-text);color:var(--coral-text)">Weeks 13–17 · Fills and Transitions</h2>
+<div class="pintro">5 weeks, 4 sessions each. A fill that disrupts the pocket is worse than no fill at all. Every drill here starts and ends with the groove. The fill is the visitor; the groove is home. By week 17 you should be able to play any fill type and land it cleanly without the groove ever collapsing.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 13–15 <span class="wtag">Fill vocabulary — one beat through full bar</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">One-beat fills + landing</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Pad at 80 BPM: 3 beats groove simulation, then 4 quick notes, then strong hit on "1." Practice the arrival — not the fill itself.</li>
+    <li><span class="tb">25 min</span>Kit at 85 BPM: 3 bars groove + fill on beat 4 only. Options: R R snare, R tom, kick on e-and-a, R L snare-tom. 10 reps each. Every fill ends crash+kick simultaneously on beat 1.</li>
+    <li><span class="tb">80 min</span>5 songs using only one-beat fills. No two-bar fills. Notice how musical simple fills sound in context.</li>
+  </ul>
+  <div class="ins"><strong>The greatest fill in rock history is two notes:</strong> John Bonham's fill into "Whole Lotta Love" — two notes. The power is entirely in placement and landing. Develop taste for well-placed simple fills before complex ones. Taste before technique.</div>
+  <div class="wo"><strong>Watch out:</strong> The groove collapsing before the fill. The groove must be completely stable right up to the instant the fill begins. If your announcement is louder than the fill, that's the problem.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Two-beat fills + triplets</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Two-beat fill at 85 BPM: beats 3 and 4 of bar 4. Groove locks right up to beat 3. Crash+kick on bar 5 beat 1.</li>
+    <li><span class="tb">20 min</span>Around the kit at 80 BPM: snare → hi-tom → mid-tom → floor tom, 8th notes, 1 bar. Then reverse. Wrists relaxed, arms float.</li>
+    <li><span class="tb">20 min</span>Triplet fill at 70 BPM: "1-trip-let 2-trip-let" feel. R L R / L R L across snare and tom. Land on crash+kick.</li>
+    <li><span class="tb">60 min</span>Songs with fills at natural break points. Record and listen — do fills feel intentional or random?</li>
+  </ul>
+  <div class="notation">Triplet fill beats 3+4:
+R  L  R  L  R  L
+SN SN SN TM TM TM
+→ CRASH + KICK beat 1</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Section transitions</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Map one song: intro, verse, pre-chorus, chorus, bridge, outro. Write bar counts.</li>
+    <li><span class="tb">25 min</span>Practice only the transition: last 2 bars of verse → first 2 bars of chorus. Loop 15 times until locked.</li>
+    <li><span class="tb">25 min</span>Three approaches: (1) fill going in, (2) strip to kick+snare only, (3) no change at all. Each creates a different emotional effect.</li>
+    <li><span class="tb">55 min</span>Play the full song 3 times using a different transition strategy each time.</li>
+  </ul>
+  <div class="ins"><strong>The "do nothing" transition:</strong> Keeping the exact same groove while other instruments announce the new section is dramatic and confident. It takes real conviction not to fill when convention says you should — and that conviction is exactly what makes it powerful.</div>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Cymbal orchestration + performance</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>At 90 BPM: hi-hat vs ride vs ride bell vs crash placement. Same groove, completely different color on each surface. Practice deliberate cymbal choice every section.</li>
+    <li><span class="tb">90 min</span>5 songs: plan 3 fills per song in advance. Execute the plan, then play again improvising freely. Compare which sounds more musical.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 16–17 <span class="wtag">Fill integration + Phase 4 benchmark</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A + B</div>
+  <div class="stitle">Full song drumming with fills in context</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Pad warm-up + 10 min groove at 90 BPM.</li>
+    <li><span class="tb">100 min</span>6 songs back to back. For each: map the structure, plan fills at section changes, execute. Record everything.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">High-BPM fills + landing refinement</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>All fill types (one-beat, two-beat, around kit, triplet) at 100 BPM. Landing crash+kick must be simultaneous and locked.</li>
+    <li><span class="tb">90 min</span>Fast song set: 6 songs at 95+ BPM. Record.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Phase 4 benchmark</div>
+  <ul class="blist">
+    <li><span class="tb">120 min</span>Full benchmark: 7 songs covering all feels and fill types. Record start to finish.</li>
+  </ul>
+  <div class="ins"><strong>Phase 4 pass checklist:</strong> One-beat fill landing crash+kick simultaneously without hesitation? Fills feel like part of the song? At least 3 different transition approaches used intentionally? Conscious cymbal choices each section? Yes to all: Phase 5.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="pv" id="p4">
+<h2 class="pbadge" style="border-left-color:var(--blue-text);color:var(--blue-text)">Weeks 18–22 · Speed and Stamina</h2>
+<div class="pintro">5 weeks, 4 sessions each. Speed is a byproduct of efficiency, not effort. Every fast drummer you admire is relaxed — they look like they're barely working because they are barely working. If speed practice hurts, you're doing it wrong. Pain = tension = bad mechanics = injury. Stretching is mandatory from week 18 onward — 5 min before and after every session.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 18–20 <span class="wtag">Speed development + tension elimination</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">BPM ladder + Moeller technique</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching: wrists, forearms, shoulders. Non-negotiable from this phase onward.</li>
+    <li><span class="tb">15 min</span>Find current comfortable max single stroke BPM. Record it — your Phase 5 baseline.</li>
+    <li><span class="tb">20 min</span>Moeller at 50 BPM: arm falls, wrist snaps at bottom, stick rebounds. No muscle — gravity and rebound only. Repeat until effortless.</li>
+    <li><span class="tb">25 min</span>Speed ladder: 4 rounds of [comfortable max +5 BPM for 30s → rest 30s]. Then drop 20 BPM below max, play relaxed for 2 min.</li>
+    <li><span class="tb">55 min</span>Apply speed to kit groove. If the groove falls apart at the new BPM, the speed isn't real yet — slow down.</li>
+  </ul>
+  <div class="ins"><strong>The contrast principle:</strong> Alternating slightly-above-max and well-below-max BPM is more effective than grinding at max speed. Sprint-and-coast trains your neuromuscular system more efficiently than sustained effort. After 5 weeks, your comfortable max will be 20–30 BPM higher and feel easier, not harder.</div>
+  <div class="wo"><strong>Watch out — the death grip:</strong> As speed increases, grip pressure reflexively increases. This kills rebound and causes fatigue in 60 seconds. The faster you play, the looser the grip must feel. At maximum speed the stick should feel like it might fly out. It won't — but that feeling means you're loose enough.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Tension scan + 30-min endurance</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching.</li>
+    <li><span class="tb">15 min</span>Film yourself from the side at near-max BPM. Tension checklist: shoulders raised? Jaw clenched? Grip white-knuckling? Elbows flaring? Address one tension source only this session.</li>
+    <li><span class="tb">30 min</span>Endurance set: 20 min continuous groove at 95 BPM. Note when fatigue starts — that's your current limit. Next week extend by 2 min.</li>
+    <li><span class="tb">70 min</span>Play-along: 5 songs at tempo. Treat as a real set.</li>
+  </ul>
+  <div class="ins"><strong>Speed comes from releasing tension:</strong> You play faster by doing less, not more. Every tension point eliminated adds BPM. Every grip squeeze removed extends endurance. Film yourself often — the video sees what you can't feel from inside the experience of playing.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">High-tempo fills + groove integration</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching.</li>
+    <li><span class="tb">25 min</span>All fill types at 110–120 BPM. Crash+kick landing is harder at speed — train the landing specifically.</li>
+    <li><span class="tb">90 min</span>Fast song set: 6–7 songs at 100+ BPM. Record everything.</li>
+  </ul>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Long set + groove at speed</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching.</li>
+    <li><span class="tb">35 min</span>Continuous groove set: 25 min at 95 BPM, no stopping. Switch hi-hat to ride every 5 min to rotate arm positions.</li>
+    <li><span class="tb">80 min</span>Play the core groove at 110 BPM. With all your accumulated skills on top, it should sound completely different — deeper, more alive. Record and compare to your Phase 1 recording.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 21–22 <span class="wtag">Gig-ready stamina + 6-month benchmark</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">45-minute continuous set</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching + pad warm-up.</li>
+    <li><span class="tb">45 min</span>Play 45 min continuous. 10–12 songs. No stopping. Note where form broke down.</li>
+    <li><span class="tb">70 min</span>Address the weak section specifically. Close with 15 min free play, fully relaxed.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session B + C</div>
+  <div class="stitle">Speed + groove integration at full BPM</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching.</li>
+    <li><span class="tb">25 min</span>Groove at 120 BPM with fills landing cleanly. Integration test — technique meets musicality at speed.</li>
+    <li><span class="tb">90 min</span>Fast song set: 7 songs at 100+ BPM. Record everything.</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Phase 5 + 6-month benchmark recording</div>
+  <ul class="blist">
+    <li><span class="tb">5 min</span>Stretching + warm-up only.</li>
+    <li><span class="tb">115 min</span>Full benchmark: record (1) rudiments at max clean BPM, (2) groove at 60/90/120 BPM, (3) fill vocabulary at 100+ BPM, (4) 30 min continuous play-along set. This is your 6-month recording. Keep it forever.</li>
+  </ul>
+  <div class="ins"><strong>Phase 5 pass checklist:</strong> 45 min continuous without significant form breakdown? Comfortable single stroke max at least 30 BPM higher than Phase 1? Fills landing cleanly at 110+ BPM? Can play a 90-min set without pain? Yes to all: Phase 6.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PHASE 6 -->
+<div class="pv" id="p5">
+<h2 class="pbadge" style="border-left-color:var(--green-text);color:var(--green-text)">Weeks 23–26 · Musicality and Style</h2>
+<div class="pintro">4 weeks, 4 sessions each. Phase 6 has no real endpoint — this is what drumming looks like for the rest of your life. In the compressed plan these 4 weeks are an introduction to the concepts rather than mastery of them. The goal is to open the door: begin studying specific drummers, begin playing with other people, begin finding your voice. All of it continues well beyond week 26.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 23–24 <span class="wtag">Studying the masters</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A</div>
+  <div class="stitle">Drummer deep dive — week 1 (John Bonham)</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Listen only: "When the Levee Breaks," "Whole Lotta Love," "Fool in the Rain." No playing. What's Bonham's signature? Where does he sit relative to the beat? How does he use space?</li>
+    <li><span class="tb">30 min</span>Transcribe 8 bars of "Fool in the Rain" — the shuffle section. Write every kick, snare, hi-hat hit. Learn it exactly.</li>
+    <li><span class="tb">70 min</span>Play along to 3 Led Zeppelin songs trying to match his feel. Exaggerate his tendencies — massive, lazy backbeat, behind the beat, enormous kick.</li>
+  </ul>
+  <div class="ins"><strong>Stealing is learning:</strong> You take something from Bonham, something from Gadd, something from Tony Williams, and slowly those influences merge into something that sounds like you. The theft is intentional. The synthesis is unconscious. Start stealing aggressively now. Suggested 4-week rotation: Week 23 = Bonham. Week 24 = Steve Gadd. Week 25 = Questlove. Week 26 = Bernard Purdie.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session B</div>
+  <div class="stitle">Cross-genre application</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Review last session's transcription. Play from memory without reference.</li>
+    <li><span class="tb">30 min</span>Transcribe a more complex excerpt — focus on fills. Where does this drummer start fills? What notes do they choose? What do they leave out?</li>
+    <li><span class="tb">70 min</span>Play songs outside this drummer's catalog using their feel. Bonham's massive behind-the-beat feel on a jazz standard. What emerges from that intersection is new.</li>
+  </ul>
+  <div class="ins"><strong>Cross-contamination is how voice develops:</strong> When you take Bonham's feel and apply it to music he never played, something that has never existed before is created. That intersection is not imitation — it's synthesis. It's how every musician with a distinctive personal voice found it.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Free improvisation</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Free play: no click, no rules, no goals. Start from silence. Play whatever emerges. Record it. Listen without judgment.</li>
+    <li><span class="tb">20 min</span>Constraint improvisation: "only hi-hat and snare, 10 min." "No fills at all, 15 min." "As quietly as possible, 10 min." Constraints reveal creativity that freedom hides.</li>
+    <li><span class="tb">70 min</span>Play along to music you love — not drum-focused, anything. React emotionally. Stop thinking about what you're playing.</li>
+  </ul>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">Ensemble play — lock with the bass</div>
+  <ul class="blist">
+    <li><span class="tb">120 min</span>Play with another musician or a bass-heavy backing track (iReal Pro, JamTracks). Your kick and the bass guitar should feel like one instrument — same attack, same note length, same pocket. Stop listening to yourself. Listen to the bassist. Follow them. Mirror them. Become one instrument.</li>
+  </ul>
+  <div class="ins"><strong>The bass-drum relationship is the engine:</strong> When your kick and the bass lock, the whole band feels it. Other musicians play better. You become the foundation everyone builds on. This requires deep listening, not technique. Stop thinking about what you're playing and start listening to what the bassist is playing.</div>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 25–26 <span class="wtag">Finding your voice + 6-month close</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Session A + B</div>
+  <div class="stitle">Original grooves + continued drummer study</div>
+  <ul class="blist">
+    <li><span class="tb">30 min</span>Compose 3 original grooves. Write them down. They should sound like you — all your influences present, none directly copied from any single source.</li>
+    <li><span class="tb">30 min</span>Play each groove for 10 min straight. Record all three. Which feels most natural? Most musical? The answer tells you something about who you're becoming as a player.</li>
+    <li><span class="tb">60 min</span>Take your best groove and play it across 5 different songs. Where does it fit naturally? Where does it fight the music?</li>
+  </ul>
+</div>
+<div class="sc">
+  <div class="sday">Session C</div>
+  <div class="stitle">Play with people</div>
+  <ul class="blist">
+    <li><span class="tb">120 min</span>Ensemble playing — a jam session, rehearsal, casual play-along with friends. If no musicians available: backing tracks treated as real musicians. Listen and respond, don't just play over them. The difference is entirely mental and entirely audible.</li>
+  </ul>
+  <div class="ins"><strong>Nothing replaces playing with other people:</strong> Solo practice builds technique. Playing with musicians builds musicianship. These are different skills. A drummer who practiced alone for 6 months and never played with others will struggle in their first jam — not because technique is bad, but because listening, reacting, and adapting in real time is its own learnable skill. Start this as early as possible. Every phase benefits from it.</div>
+</div>
+<div class="sc">
+  <div class="sday">Session D</div>
+  <div class="stitle">6-month final recording</div>
+  <ul class="blist">
+    <li><span class="tb">20 min</span>Choose 3 songs representing your current best: one slow, one medium, one fast.</li>
+    <li><span class="tb">100 min</span>Record all three — one take each. No do-overs. First takes only. Listen back: does this sound like someone who has been playing seriously for 6 months with prior experience? It should. Compare it to your Phase 1 benchmark from week 2. The difference will be significant.</li>
+  </ul>
+  <div class="ins"><strong>The 6-month reality check:</strong> If you've followed this plan with genuine consistency — 4 sessions a week, real focus, recording and reviewing — you are now a capable drummer who can play with other musicians, has a real groove, lands fills cleanly, and is starting to sound like yourself. The foundation is solid. Everything from here builds on it. Phase 6 never ends — keep studying drummers, keep playing with people, keep recording yourself. The habits you've built in 6 months are the habits you'll use for the rest of your playing life.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- KICK REBOUND FIX -->
+<div class="pv" id="p6">
+<h2 class="pbadge" style="border-left-color:var(--warn-text);color:var(--warn-text)">Ongoing fix · Weeks 1–12 · Kick Rebound</h2>
+<div class="pintro">Your second kick in quick succession is inaudible because the beater buries into the head after the first stroke instead of rebounding. With no rebound energy, the second kick starts from a dead stop — slow and weak. This is a purely mechanical problem with a purely mechanical fix. Steps 1–3 run inside Session C every week in Phase 1. Steps 4–7 run inside Session A in Phase 2. Steps 8–9 run inside Session A in Phase 3.</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 1–2 · Phase 1 · Session C <span class="wtag">Single kick isolation — 15 min total</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Step 1 · 5 min</div>
+  <div class="stitle">Feel the rebound at near-zero speed</div>
+  <ul class="blist">
+    <li><span class="tb">3 min</span>Hands in lap. Single kicks at 50 BPM — one per beat. After each stroke, feel the beater bounce back to resting position before the next beat.</li>
+    <li><span class="tb">2 min</span>Diagnostic: play one kick, press hand against bass drum head. Sustained "thump" = buried. Short punchy thud = rebounded. Train for the punchy thud.</li>
+  </ul>
+  <div class="ins"><strong>Buried vs. rebounded:</strong> A buried beater produces a soft, dead sound — it's muffling the head after striking. A rebounding beater produces a sharp, punchy attack. The difference is dramatic once you know what to listen for.</div>
+  <div class="wo"><strong>Watch out:</strong> Pressing through the stroke like a button. Think of throwing the beater at the head, not pushing it in. The moment contact is made, your foot is already coming back up.</div>
+</div>
+<div class="sc">
+  <div class="sday">Step 2 · 5 min</div>
+  <div class="stitle">Heel-up position check</div>
+  <ul class="blist">
+    <li><span class="tb">2 min</span>Confirm foot position: ball of foot on pedal footboard, heel raised. If your whole foot is flat (heel-down), switch now for all double kick work.</li>
+    <li><span class="tb">3 min</span>Heel-up single kicks at 60 BPM. The raised heel means your ankle acts as a spring — it stores rebound energy and loads the next stroke automatically.</li>
+  </ul>
+  <div class="ins"><strong>Why heel-up is non-optional for doubles:</strong> With heel-up, the ankle is free to flex and acts as a spring. With heel-down, the ankle is locked flat — no spring, the leg has to power both kicks independently. For quick doubles, heel-up is not a style choice. It's a mechanical requirement.</div>
+</div>
+<div class="sc">
+  <div class="sday">Step 3 · 5 min</div>
+  <div class="stitle">Rebound consistency drill</div>
+  <ul class="blist">
+    <li><span class="tb">3 min</span>Single kicks at 70 BPM continuous, heel-up. Every stroke: throw, rebound, rest. If one sounds dead, you buried it — correct the next one.</li>
+    <li><span class="tb">2 min</span>Record and listen back. Does every kick sound identical in volume and attack? If not, the rebound isn't automatic yet — stay here another week before moving to doubles.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 3–7 · Phase 2 · Session A <span class="wtag">Introduce doubles — 15 min total per step</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Step 4 · Week 3</div>
+  <div class="stitle">Two kicks a full beat apart</div>
+  <ul class="blist">
+    <li><span class="tb">10 min</span>Metronome at 50 BPM. Kick on beat 1 and beat 2 — a full beat apart. Both must be identical volume.</li>
+    <li><span class="tb">5 min</span>Listen specifically to the second kick only. If it sounds even 10% softer, slow down or reduce foot pressure until they match.</li>
+  </ul>
+  <div class="ins"><strong>Why start this slow:</strong> At 50 BPM there's ~600ms between kicks — plenty of time for the beater to fully rebound and reset. Build the motion at slow speed; speed comes later for free.</div>
+</div>
+<div class="sc">
+  <div class="sday">Step 5 · Week 4–5</div>
+  <div class="stitle">Shrink to 8th notes</div>
+  <ul class="blist">
+    <li><span class="tb">10 min</span>Metronome at 60 BPM. Kick on beat 1 and "and" of beat 1 — 8th notes, half a beat apart. This is the most common quick double in rock grooves.</li>
+    <li><span class="tb">5 min</span>The motion: throw → rebound → the rebound IS the setup for the second throw. One throw that naturally loads the second. The rebound is not a pause — it's the power source.</li>
+  </ul>
+  <div class="notation">Beat: 1   +   2   +   3   +   4   +
+Kick: K   K
+     throw↑ rebound=load↑ throw</div>
+  <div class="wo"><strong>Watch out:</strong> Rushing the second kick before the rebound completes. Wait for the rebound — even 5ms of patience to let the beater come back halfway is enough to load the second stroke with real power.</div>
+</div>
+<div class="sc">
+  <div class="sday">Step 6 · Week 6</div>
+  <div class="stitle">Shrink to 16th notes</div>
+  <ul class="blist">
+    <li><span class="tb">10 min</span>Metronome at 60 BPM. Kick on beat 1 and "e" of beat 1 — 16th notes. Start at 60 BPM only. Do not try 70 until both kicks are equal at 60.</li>
+    <li><span class="tb">5 min</span>If the second kick disappears at 16th notes, you haven't fully automated the rebound at 8th notes. Return to step 5 for another week. No shortcut.</li>
+  </ul>
+  <div class="ins"><strong>16th note doubles are a different physical skill:</strong> The rebound window is very short at speed. Think of your ankle as a piston — small, fast, relaxed ankle motion with the rebound doing the work. If your whole leg is involved on both strokes, you're working too hard and will fatigue in 30 seconds.</div>
+</div>
+</div>
+<div class="sgrid" style="margin-top:10px">
+<div class="sc">
+  <div class="sday">Step 7 · Week 7</div>
+  <div class="stitle">BPM ladder on doubles</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>16th-note doubles (K on beat 1 and "e" of 1) at progressive tempos: 60 → 65 → 70 → 75 → 80 BPM. Only move up when both kicks are equal volume at current tempo for 2 min straight.</li>
+    <li><span class="tb">5 min</span>Record at your highest clean tempo. Listen to the second kick specifically. Even slightly softer = not clean yet. Mark it and hold it as your ceiling another week.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<div class="wk">
+<div class="wlabel">Weeks 8–12 · Phase 3 · Session A <span class="wtag">Groove integration — 20 min total per step</span></div>
+<div class="sgrid">
+<div class="sc">
+  <div class="sday">Step 8 · Weeks 8–10</div>
+  <div class="stitle">Double kick inside a groove</div>
+  <ul class="blist">
+    <li><span class="tb">12 min</span>Rock beat with double kick at 75 BPM: kick on beat 1 and "and" of 1, kick on beat 3 normally. Add hi-hat and snare. The double is now inside a real groove.</li>
+    <li><span class="tb">8 min</span>Variation: kick on 1, "and" of 2, "and" of 3. Three kicks per bar with the middle two a quick double. 75 BPM until both doubles land equally.</li>
+  </ul>
+  <div class="ins"><strong>Why groove integration is the final test:</strong> Isolated doubles are easier than doubles inside a groove because there's nothing else to coordinate. When the brain has more demands, foot technique breaks down unless it's genuinely automated. If the second kick disappears when hands are added, return to isolated foot work another week.</div>
+</div>
+<div class="sc">
+  <div class="sday">Step 9 · Weeks 11–12</div>
+  <div class="stitle">The song test</div>
+  <ul class="blist">
+    <li><span class="tb">15 min</span>Play along to a song with a double kick moment — "Come Together," any RHCP track, any rock song with a "kick-kick" figure. Listen: are both kicks audible and equal?</li>
+    <li><span class="tb">5 min</span>Record it. If a listener couldn't tell you played two kicks instead of one, the second is still too soft. Keep working steps 4–8. If both are clearly audible and punchy — it's fixed.</li>
+  </ul>
+  <div class="ins"><strong>The long-term habit:</strong> Even after this is fixed, check in on your kick rebound every few weeks. Under pressure — fast tempos, exciting moments, fatigue — the burial habit creeps back. Add 5 min of isolated double kick work to your warm-up permanently. The fix is only permanent if the rebound becomes your default unconscious motion.</div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- /wrap -->
+<script>
+const pvs=document.querySelectorAll('.pv');
+const bts=document.querySelectorAll('.phase-nav button');
+function sp(i){
+  pvs.forEach((v,j)=>v.classList.toggle('on',i===j));
+  bts.forEach((b,j)=>b.classList.toggle('on',i===j));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleRoadmap(){
+  const rm=document.getElementById('roadmap');
+  const ch=document.getElementById('roadmapChevron');
+  const btn=document.getElementById('roadmapToggle');
+  const collapsed=rm.classList.toggle('collapsed');
+  ch.classList.toggle('rotated',collapsed);
+  btn.setAttribute('aria-expanded',!collapsed);
+}
+</script>
+</body>
+</html>
